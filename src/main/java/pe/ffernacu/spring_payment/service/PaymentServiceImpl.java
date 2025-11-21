@@ -11,7 +11,6 @@ import pe.ffernacu.spring_payment.dto.response.BashResponseDTO;
 import pe.ffernacu.spring_payment.dto.response.PaymentResponseDTO;
 import pe.ffernacu.spring_payment.mapper.IPaymentMapper;
 import pe.ffernacu.spring_payment.repository.IPaymentRepository;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -49,12 +48,14 @@ public class PaymentServiceImpl implements IPaymentService{
                 .map(iPaymentMapper::mapToResponse)
                 .collectList();
 
-        return bashDetailsMono.zipWith(paymentsListMono, (bashDTO, paymentsList) -> {
-            BashPaymentResponseDTO bashPaymentResponseDTO = new BashPaymentResponseDTO();
-            bashPaymentResponseDTO.setBash(bashDTO);
-            bashPaymentResponseDTO.setPayments(paymentsList);
-            return bashPaymentResponseDTO;
-        });
+        return bashDetailsMono.zipWith(paymentsListMono, PaymentServiceImpl::getBashPaymentResponseDTO);
+    }
+
+    private static BashPaymentResponseDTO getBashPaymentResponseDTO(BashResponseDTO bashDTO, List<PaymentResponseDTO> paymentsList) {
+        BashPaymentResponseDTO bashPaymentResponseDTO = new BashPaymentResponseDTO();
+        bashPaymentResponseDTO.setBash(bashDTO);
+        bashPaymentResponseDTO.setPayments(paymentsList);
+        return bashPaymentResponseDTO;
     }
 
     private Mono<BashPaymentResponseDTO> getBashPaymentResponseDTOForm1(String operationNumber) {
